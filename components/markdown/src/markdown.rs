@@ -15,6 +15,8 @@ use utils::slugs::slugify_anchors;
 use utils::table_of_contents::{Heading, make_table_of_contents};
 use utils::types::InsertAnchor;
 
+use katex;
+
 use crate::MarkdownContext;
 
 const CONTINUE_READING: &str = "<span id=\"continue-reading\"></span>";
@@ -315,7 +317,7 @@ impl<'a> State<'a> {
 
     pub fn render(mut self, content: &'a str, ctx: &MarkdownContext) -> Result<Rendered> {
         let events: Vec<_> = Parser::new_ext(content, ctx.options()).collect();
-
+        
         // Pre-scan for explicit heading IDs to reserve them
         for event in &events {
             if let Event::Start(Tag::Heading { id: Some(explicit_id), .. }) = event {
@@ -594,6 +596,28 @@ impl<'a> State<'a> {
                 } else {
                     self.push_html(html);
                 }
+            }
+
+            Event::InlineMath(math_exp) => {
+                let ctx = katex::KatexContext::default();
+                let settings = katex::Settings::default();
+                let html = katex::render_to_string(&ctx, &math_exp, &settings)
+                    .and_then(|s| Ok(CowStr::from(s)))
+                    .unwrap_or(math_exp);
+                let e = Event::InlineHtml(html);
+                self.push(e);
+            }
+
+            Event::DisplayMath(math_exp) => {
+                let ctx = katex::KatexContext::default();
+                let settings = katex::Settings::builder()
+                    .display_mode(true)
+                    .build();
+                let html = katex::render_to_string(&ctx, &math_exp, &settings)
+                    .and_then(|s| Ok(CowStr::from(s)))
+                    .unwrap_or(math_exp);
+                let e = Event::Html(html);
+                self.push(e);
             }
 
             // Everything else
