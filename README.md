@@ -1,3 +1,19 @@
+# Math
+
+This fork adds LaTeX support to Zola by using `katex-rs` to
+render math to HTML and MathML on the server side. Math rendering is disabled by default. To enable it, add these lines to your `zola.toml`:
+
+```toml
+[markdown]
+render_math = true
+```
+
+You'll also need to import the KaTeX CSS file to render
+math properly.
+```html
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css" as="style" onload="this.rel='stylesheet';">
+```
+
 # zola (né Gutenberg) <img src="docs/static/logos/Zola-logo-main-coffee.svg" align="right" alt="zola logo" width="30%"/>
 
 [![Build Status](https://dev.azure.com/getzola/zola/_apis/build/status/getzola.zola?branchName=master)](https://dev.azure.com/getzola/zola/_build/latest?definitionId=1&branchName=master)
